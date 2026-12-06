@@ -5,6 +5,9 @@ services:
     entrypoint: ["sleep", "infinity"]
     working_dir: /work
     user: "1000:1000"
+    environment:
+      HOME: /tmp
+      POWERSHELL_TELEMETRY_OPTOUT: '1'
     network_mode: none
     read_only: true
     cap_drop: [ALL]
@@ -15,3 +18,4 @@ services:
     tmpfs: [/tmp]
     volumes:
       - ./workspace:/work
+
