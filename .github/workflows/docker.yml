@@ -1,0 +1,21 @@
+name: Docker integration
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: docker run --rm --network none -v "$PWD:/app:ro" -w /tmp node:24-bookworm-slim node --test /app/test.mjs
+      - run: |
+          sudo chown -R 1000:1000 workspace
+          docker compose up -d
+          docker exec lab-worker pwsh -Version
+          node docker-test.mjs
+      - if: always()
+        run: docker compose down
